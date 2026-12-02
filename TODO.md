@@ -42,7 +42,7 @@ to date at the end of every milestone.
 - **GET with the key in the URL**, as the doc describes; the URL (path +
   query) is capped at 8000 bytes: a notification text is cut shorter to fit, a
   command is refused, never cut.
-- **Refused key**: only "User Not Authenticated" (or `userAuthError: true`) on a
+- **Refused key**: only "User Not Authenticated" (the exact message, never `userAuthError` alone) on a
   push. Never HTTP 401/403, never on the device list (shown only). Scenes stop;
   the test button and the device list still try (a click); a success lifts it;
   a new key is always tried in the running process (compared with the refused

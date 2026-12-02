@@ -62,8 +62,8 @@
   {
     "name": "answer: the refusal message not recognized",
     "file": "src/join.js",
-    "from": "if (parsed.userAuthError === true || parsed.errorMessage === 'User Not Authenticated') {",
-    "to": "if (parsed.userAuthError === true) {"
+    "from": "if (parsed.errorMessage === 'User Not Authenticated') {",
+    "to": "if (false) {"
   },
   {
     "name": "answer: HTTP 401 taken for a refused key",
@@ -74,8 +74,8 @@
   {
     "name": "answer: the key not masked",
     "file": "src/join.js",
-    "from": "if (key) clean = clean.split(key).join('***');",
-    "to": ";"
+    "from": "    for (const form of new Set([key, encodeURIComponent(key)]))\n      clean = clean.split(form).join('***');",
+    "to": ""
   },
   {
     "name": "list: the account kept",
@@ -182,8 +182,8 @@
   {
     "name": "store: /data unreadable is overwritten",
     "file": "src/app.js",
-    "from": "if (!this.storeOk) return false;",
-    "to": ";"
+    "from": "if (!this.storeOk || this.closed) return false;",
+    "to": "if (this.closed) return false;"
   },
   {
     "name": "stop: the waiting pushes are kept",
@@ -202,5 +202,47 @@
     "file": "src/app.js",
     "from": "        this.onConnected().catch(() => {});",
     "to": "        ;"
+  },
+  {
+    "name": "command: the name is trimmed",
+    "file": "src/join.js",
+    "from": "const name = at === -1 ? raw : raw.slice(0, at);",
+    "to": "const name = (at === -1 ? raw : raw.slice(0, at)).trim();"
+  },
+  {
+    "name": "command: no blank or invisible refused",
+    "file": "src/join.js",
+    "from": "\\u007f-\\u00a0\\u00ad\\u1680\\u180e\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u2064\\u3000\\ufeff]/;",
+    "to": "]/;"
+  },
+  {
+    "name": "answer: userAuthError alone refuses the key",
+    "file": "src/join.js",
+    "from": "if (parsed.errorMessage === 'User Not Authenticated') {",
+    "to": "if (parsed.userAuthError === true || parsed.errorMessage === 'User Not Authenticated') {"
+  },
+  {
+    "name": "key: the encoded form is not masked",
+    "file": "src/join.js",
+    "from": "new Set([key, encodeURIComponent(key)])",
+    "to": "[key]"
+  },
+  {
+    "name": "late refusal of an old key recorded",
+    "file": "src/app.js",
+    "from": "if (key !== this.config.key.value) return;",
+    "to": ";"
+  },
+  {
+    "name": "commands: a trailing comma refuses the list",
+    "file": "src/config.js",
+    "from": "\n        .filter(Boolean),",
+    "to": ","
+  },
+  {
+    "name": "state written after stop",
+    "file": "src/app.js",
+    "from": "|| this.closed) return false;",
+    "to": ") return false;"
   }
 ]

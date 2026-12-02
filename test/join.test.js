@@ -42,7 +42,14 @@ test('texts: controls removed, lines kept, cut with an ellipsis in characters', 
 test('commands: the name before =:= must be allowed, exactly', () => {
   assert.deepEqual(checkCommand('garage=:=open', ['garage']), { text: 'garage=:=open' });
   assert.deepEqual(checkCommand(' garage ', ['garage']), { text: 'garage' });
-  assert.deepEqual(checkCommand('garage =:= open', ['garage']), { text: 'garage =:= open' });
+  assert.deepEqual(checkCommand('garage =:= open', ['garage']), { error: 'command_not_allowed' });
+  assert.deepEqual(checkCommand('garage =:=x', ['garage']), { error: 'command_not_allowed' });
+  assert.deepEqual(checkCommand('alarm on=:=x', ['alarm on']), { text: 'alarm on=:=x' });
+  // A blank or invisible character is refused, never trimmed: the text sent is the one checked.
+  for (const c of ['\u00a0', '\u2028', '\ufeff', '\u0085', '\u200b', '\u202e', '\u3000']) {
+    assert.deepEqual(checkCommand(`garage${c}=:=x`, ['garage']), { error: 'command_invalid' }, c);
+    assert.deepEqual(checkCommand(`garage=:=x${c}y`, ['garage']), { error: 'command_invalid' }, c);
+  }
   assert.deepEqual(checkCommand('garagex', ['garage']), { error: 'command_not_allowed' });
   assert.deepEqual(checkCommand('GARAGE', ['garage']), { error: 'command_not_allowed' });
   assert.deepEqual(checkCommand('=:=garage', ['garage']), { error: 'command_not_allowed' });
@@ -88,9 +95,18 @@ test('answers: ok, refused key, other refusal, pause, redirect, HTTP, unreadable
     interpretAnswer(json({ success: false, errorMessage: 'User Not Authenticated' }), at),
     { kind: 'key_refused' },
   );
-  assert.deepEqual(interpretAnswer(json({ success: false, userAuthError: true }), at), {
-    kind: 'key_refused',
-  });
+  assert.deepEqual(
+    interpretAnswer(json({ success: false, userAuthError: true, errorMessage: 'x' }), at),
+    { kind: 'refused', message: 'x' },
+  );
+  assert.equal(interpretAnswer(json({ success: false, userAuthError: true }), at).kind, 'refused');
+  assert.deepEqual(
+    interpretAnswer(
+      json({ success: false, userAuthError: true, errorMessage: 'User Not Authenticated' }),
+      at,
+    ),
+    { kind: 'key_refused' },
+  );
   assert.deepEqual(interpretAnswer(json({ success: false, errorMessage: `x ${KEY} y` }), at), {
     kind: 'refused',
     message: 'x *** y',
@@ -130,6 +146,8 @@ test('safe texts: one line, bounded, key masked', () => {
   assert.equal(safeText(`a\n${KEY}\tb`, KEY), 'a *** b');
   assert.equal([...safeText('x'.repeat(1000), KEY)].length, 160);
   assert.equal(safeText(undefined, KEY), '');
+  const odd = 'k é/+=&';
+  assert.equal(safeText(`a ${encodeURIComponent(odd)} b ${odd}`, odd), 'a *** b ***');
 });
 
 test('the device list: ids checked, names cleaned, at most 20, nothing else kept', () => {

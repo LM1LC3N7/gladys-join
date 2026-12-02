@@ -60,7 +60,14 @@ export function parseCommands(value) {
   const raw = text(value);
   if (!raw) return [];
   if (CONTROL.test(raw)) return null;
-  const names = [...new Set(raw.split(',').map((n) => n.trim()))];
+  const names = [
+    ...new Set(
+      raw
+        .split(',')
+        .map((n) => n.trim())
+        .filter(Boolean),
+    ),
+  ];
   if (names.length > MAX_COMMANDS) return null;
   if (!names.every((n) => n.length > 0 && n.length <= MAX_COMMAND_NAME && !n.includes('=:='))) {
     return null;

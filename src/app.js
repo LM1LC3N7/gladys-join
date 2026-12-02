@@ -146,7 +146,7 @@ export class JoinApp {
   }
 
   async saveState() {
-    if (!this.storeOk) return false;
+    if (!this.storeOk || this.closed) return false;
     const remaining = this.pauseUntil === undefined ? 0 : this.pauseUntil - this.monotonic();
     try {
       await this.store.save({

@@ -34,8 +34,11 @@ import {
 const CONTROL_BUT_LINES = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/g;
-// eslint-disable-next-line no-control-regex
-const HAS_CONTROL = /[\u0000-\u001f\u007f]/;
+// A command refuses C0/C1 controls and every Unicode blank or invisible but the
+// plain space (NBSP, line/paragraph separators, zero width, BOM...).
+const HAS_CONTROL =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u001f\u007f-\u00a0\u00ad\u1680\u180e\u2000-\u200f\u2028-\u202f\u205f-\u2064\u3000\ufeff]/;
 
 const asString = (value) =>
   value === undefined || value === null ? '' : typeof value === 'string' ? value : String(value);
@@ -79,7 +82,7 @@ export function checkCommand(value, allowed) {
   if ([...raw].length > MAX_COMMAND_LENGTH) return { error: 'command_too_long' };
   if (HAS_CONTROL.test(raw)) return { error: 'command_invalid' };
   const at = raw.indexOf('=:=');
-  const name = (at === -1 ? raw : raw.slice(0, at)).trim();
+  const name = at === -1 ? raw : raw.slice(0, at);
   if (!allowed.includes(name)) return { error: 'command_not_allowed' };
   return { text: raw };
 }
@@ -139,7 +142,10 @@ export function retryAfterMs(header, wallNow) {
 /** A text of Join made safe to show: one line, bounded, the key masked. */
 export function safeText(value, key) {
   let clean = asString(value).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
-  if (key) clean = clean.split(key).join('***');
+  if (key) {
+    for (const form of new Set([key, encodeURIComponent(key)]))
+      clean = clean.split(form).join('***');
+  }
   return cut(clean, MAX_ERROR_TEXT);
 }
 
@@ -147,7 +153,7 @@ export function safeText(value, key) {
  * What an answer of Join means:
  *   { kind: 'ok', data }
  *   { kind: 'pause', retryAfter? }  429 or 5xx: nothing more until the pause ends
- *   { kind: 'key_refused' }         "User Not Authenticated" (or userAuthError)
+ *   { kind: 'key_refused' }         "User Not Authenticated" only
  *   { kind: 'refused', message }    another `success: false` (message safe to show)
  *   { kind: 'redirect', status }    never followed (the URL holds the key)
  *   { kind: 'http', status }        another HTTP status (401/403 included: not a refused key)
@@ -169,7 +175,7 @@ export function interpretAnswer({ status, headers = {}, body }, { wallNow, key }
     return { kind: 'unconfirmed' };
   }
   if (parsed.success === true) return { kind: 'ok', data: parsed };
-  if (parsed.userAuthError === true || parsed.errorMessage === 'User Not Authenticated') {
+  if (parsed.errorMessage === 'User Not Authenticated') {
     return { kind: 'key_refused' };
   }
   return { kind: 'refused', message: safeText(parsed.errorMessage, key) };

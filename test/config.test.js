@@ -49,7 +49,7 @@ test('recipients: device ids, or one group alone, at most 10', () => {
 test('allowed commands: names separated by commas, without =:=', () => {
   assert.deepEqual(parseCommands(' garage , alarm on,garage '), ['garage', 'alarm on']);
   assert.deepEqual(parseCommands(''), []);
-  assert.equal(parseCommands('a,,b'), null);
+  assert.deepEqual(parseCommands('a,,b,'), ['a', 'b']);
   assert.equal(parseCommands('a=:=b'), null);
   assert.equal(parseCommands('a\nb'), null);
   assert.equal(parseCommands('x'.repeat(101)), null);

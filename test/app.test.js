@@ -200,6 +200,26 @@ test('a new key is always tried, even when its marks match the refused one', asy
   assert.equal(transport.params[1].apikey, twin);
 });
 
+test('a late refusal of an old key changes nothing for the new one', async () => {
+  const store = createMemoryStore({ salt: SALT });
+  const { fake, transport, clock } = await connected({ store });
+  let release;
+  transport.answers.push(async () => {
+    await new Promise((resolve) => (release = resolve));
+    return refusedKey();
+  });
+  const late = notify(fake, { text: 'a' });
+  await settle();
+  await within(fake.configUpdated({ ...CONFIG, api_key: OTHER_KEY }));
+  release();
+  await within(late);
+  await settle();
+  assert.equal(store.data.refusedA ?? null, null, 'no mark of the old key');
+  await clock.advance(SEND_GAP);
+  assert.deepEqual(await within(notify(fake, { text: 'b' })), { success: true });
+  assert.equal(transport.params[1].apikey, OTHER_KEY);
+});
+
 test('after a restart: the refused key stays refused, another key is tried', async () => {
   const marks = { salt: SALT, refusedA: markOf(SALT, 'a', KEY), refusedB: markOf(SALT, 'b', KEY) };
   const same = await connected({ store: createMemoryStore(marks) });
@@ -418,7 +438,8 @@ test('a configuration saved while a push waits: the push uses the new one', asyn
 });
 
 test('stop: waiting pushes dropped, nothing armed after, even by a late 503', async () => {
-  const { fake, transport, clock, app } = await connected();
+  const store = createMemoryStore();
+  const { fake, transport, clock, app } = await connected({ store });
   let release;
   transport.answers.push(
     () => new Promise((resolve) => (release = () => resolve(answer({}, 503)))),
@@ -434,6 +455,7 @@ test('stop: waiting pushes dropped, nothing armed after, even by a late 503', as
   assert.equal(clock.pending, 0);
   await clock.advance(SEND_GAP * 3);
   assert.equal(transport.calls.length, 1);
+  assert.equal(store.data.pauseLevel ?? 0, 0, 'no write after stop');
 });
 
 test('a 503 while pushes wait: they are refused, never sent during the pause', async () => {
