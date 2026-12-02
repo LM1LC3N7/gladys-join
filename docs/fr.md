@@ -1,67 +1,65 @@
-# Template de démonstration
+# Join (non officiel)
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Envoyez des notifications et des commandes Tasker depuis vos scènes Gladys vers vos appareils Android (et les
+autres appareils de votre compte Join), par l'[API Join](https://joaoapps.com/join/api/) officielle.
 
-## Ce que vous obtenez
+Connecteur non officiel, sans lien avec joaoapps. Il suit la documentation officielle de l'API ; l'intégration
+n'a **jamais été testée avec un vrai compte** Join (seulement contre une fausse API Join sur la machine locale).
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce qu'il faut
+
+- L'application Join sur vos appareils, connectée à votre compte.
+- Votre clé d'API Join : sur le [site de Join](https://joinjoaomgcd.appspot.com/), cliquez sur un appareil,
+  puis sur **Join API** (ou « Create a Join API link for your device ») : la clé y est affichée.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+1. **Clé d'API Join** : collez-la. Elle permet à quiconque d'envoyer vers vos appareils : gardée par Gladys
+   dans sa base, jamais réaffichée, envoyée seulement à l'API Join. Join la reçoit dans l'URL de chaque
+   requête : l'intégration n'écrit jamais cette URL dans un journal, un statut ou une erreur.
+2. Cliquez sur **Lister mes appareils Join** : les noms et identifiants de vos appareils s'affichent (20 au
+   plus ; l'adresse e-mail du compte n'est jamais affichée).
+3. **Destinataires** : jusqu'à 10 identifiants d'appareils séparés par des virgules, ou un seul groupe
+   (`group.all`, `group.android`, `group.phone`, `group.tablet`, `group.pc`, `group.windows10`).
+4. **Commandes Tasker autorisées** (facultatif) : les noms de commandes qu'une scène peut envoyer, séparés
+   par des virgules. Vide : aucune commande ne peut partir.
+5. Cliquez sur **Envoyer une notification de test**.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Actions de scène
 
-## Actions
+- **Envoyer une notification Join** : un titre (vide : « Gladys ») et un texte (coupé à 1000 caractères ; un
+  texte qui rendrait la requête plus longue que 8000 octets est coupé plus court). Une notification a
+  toujours un titre : Join ne la prend donc jamais pour une commande Tasker. « Un seul destinataire » : l'un
+  des destinataires de la configuration, sinon rien n'est envoyé.
+- **Envoyer une commande Tasker Join** : `nom=:=paramètres` (500 caractères au plus, jamais coupée), envoyée
+  comme un texte sans titre : Join la transmet à Tasker (ou EventGhost). Seule une commande dont le nom (la
+  partie avant `=:=`, casse comprise) figure dans **Commandes Tasker autorisées** part ; les paramètres sont
+  libres.
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Join indique seulement qu'il a accepté l'envoi : l'API ne confirme pas l'affichage sur l'appareil.
 
-## Scènes
+## Limites et erreurs
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+- Une requête à la fois, à une seconde d'intervalle, 10 en attente au plus ; un envoi qui n'a pas démarré
+  dans les 15 s est abandonné (« Rien envoyé »).
+- Un envoi parti sans réponse lisible est signalé « parti, sans confirmation » et n'est jamais renvoyé par
+  l'intégration : vérifiez l'appareil avant de le renvoyer.
+- HTTP 429 ou 5xx : toutes les requêtes (scènes et boutons) sont suspendues, 1 min doublée jusqu'à 1 h (un
+  `Retry-After` plus long respecté jusqu'à 6 h), gardé après un redémarrage.
+- **Clé refusée** (Join répond « User Not Authenticated » à un envoi) : aucune scène n'envoie plus rien avec
+  cette clé, même après un redémarrage, jusqu'à l'enregistrement d'une autre clé ou un clic sur **Envoyer une
+  notification de test** (ou une réussite de **Lister mes appareils Join**) qui montre qu'elle marche de
+  nouveau. Un refus sur la seule liste des appareils est affiché mais ne bloque jamais les scènes. Un HTTP
+  401 ou 403 n'est jamais pris pour une clé refusée.
+- `/data` garde la pause et deux empreintes salées de 8 bits d'une clé refusée, jamais la clé elle-même. Une
+  nouvelle clé est toujours essayée tant que l'intégration tourne ; après un redémarrage, une nouvelle clé
+  dont les deux empreintes coïncident avec celles de la clé refusée (1 chance sur 65 536) attend un clic sur
+  le bouton de test.
+- Les redirections ne sont jamais suivies (l'URL contient la clé) ; les réponses sont limitées à 16 Ko (64 Ko
+  pour la liste des appareils) et à 10 s.
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+## Hors de cette version
 
-## Tableau de bord
-
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
-
-## Dépannage
-
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+Presse-papiers, SMS, appels, fichiers, URL à ouvrir, fonds d'écran, « trouver mon appareil », volumes et
+touches multimédia de l'API Join : laissés de côté exprès (plusieurs agissent sur le téléphone ou coûtent de
+l'argent). Demandez sur le forum si l'un d'eux vous manque.

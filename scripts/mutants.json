@@ -1,0 +1,206 @@
+[
+  {
+    "name": "config: a group mixed with devices",
+    "file": "src/config.js",
+    "from": "return list.length === 1 ? { list, group: true } : { error: 'group_alone' };",
+    "to": "return { list, group: true };"
+  },
+  {
+    "name": "config: device ids not checked",
+    "file": "src/config.js",
+    "from": "if (!list.every((d) => DEVICE_ID.test(d))) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "config: a scene reaches any device",
+    "file": "src/config.js",
+    "from": "if (!config.devices.list?.includes(wanted)) return { error: 'device_unknown' };",
+    "to": ";"
+  },
+  {
+    "name": "config: =:= accepted in an allowed name",
+    "file": "src/config.js",
+    "from": "&& !n.includes('=:=')",
+    "to": ""
+  },
+  {
+    "name": "command: the name is not checked",
+    "file": "src/join.js",
+    "from": "if (!allowed.includes(name)) return { error: 'command_not_allowed' };",
+    "to": ";"
+  },
+  {
+    "name": "command: an empty list allows everything",
+    "file": "src/join.js",
+    "from": "if (!Array.isArray(allowed) || allowed.length === 0) return { error: 'no_commands' };",
+    "to": "if (!Array.isArray(allowed)) return { error: 'no_commands' };"
+  },
+  {
+    "name": "command: no length cap",
+    "file": "src/join.js",
+    "from": "if ([...raw].length > MAX_COMMAND_LENGTH) return { error: 'command_too_long' };",
+    "to": ";"
+  },
+  {
+    "name": "command: control characters accepted",
+    "file": "src/join.js",
+    "from": "if (HAS_CONTROL.test(raw)) return { error: 'command_invalid' };",
+    "to": ";"
+  },
+  {
+    "name": "notification: no title (a Tasker command)",
+    "file": "src/join.js",
+    "from": "return clean ? cut(clean, MAX_TITLE_LENGTH) : DEFAULT_TITLE;",
+    "to": "return clean ? cut(clean, MAX_TITLE_LENGTH) : undefined;"
+  },
+  {
+    "name": "url: not capped",
+    "file": "src/join.js",
+    "from": "if (Buffer.byteLength(path) <= MAX_URL_BYTES) return path;",
+    "to": "return path;"
+  },
+  {
+    "name": "answer: the refusal message not recognized",
+    "file": "src/join.js",
+    "from": "if (parsed.userAuthError === true || parsed.errorMessage === 'User Not Authenticated') {",
+    "to": "if (parsed.userAuthError === true) {"
+  },
+  {
+    "name": "answer: HTTP 401 taken for a refused key",
+    "file": "src/join.js",
+    "from": "  if (status < 200 || status > 299) return { kind: 'http', status };",
+    "to": "  if (status === 401) return { kind: 'key_refused' };\n  if (status < 200 || status > 299) return { kind: 'http', status };"
+  },
+  {
+    "name": "answer: the key not masked",
+    "file": "src/join.js",
+    "from": "if (key) clean = clean.split(key).join('***');",
+    "to": ";"
+  },
+  {
+    "name": "list: the account kept",
+    "file": "src/join.js",
+    "from": "out.push({ id, name: safeText(r.deviceName, '').slice(0, 60) || '?' });",
+    "to": "out.push({ id, name: `${r.deviceName} ${r.userAccount}` });"
+  },
+  {
+    "name": "tls: verification can be weakened",
+    "file": "src/http.js",
+    "from": "          rejectUnauthorized: true,\n",
+    "to": ""
+  },
+  {
+    "name": "transport: the answer size is not capped",
+    "file": "src/http.js",
+    "from": "if (size > maxBytes) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "transport: never marked sent",
+    "file": "src/http.js",
+    "from": "          sent = true;\n          onSent?.();",
+    "to": "          onSent?.();"
+  },
+  {
+    "name": "refusal: a scene tries a refused key",
+    "file": "src/app.js",
+    "from": "if (!job.click && this.keyRefused(config)) return",
+    "to": "if (false) return"
+  },
+  {
+    "name": "refusal: one mark is enough after a restart",
+    "file": "src/app.js",
+    "from": "if (marks && marks[0] === this.refusedMarks[0] && marks[1] === this.refusedMarks[1]) {",
+    "to": "if (marks && marks[0] === this.refusedMarks[0]) {"
+  },
+  {
+    "name": "refusal: a new key compared by its marks only",
+    "file": "src/app.js",
+    "from": "return config.key.value !== undefined && config.key.value === this.refusedKey;",
+    "to": "return config.key.value !== undefined && this.refusedMarks !== null && this.marksOf(config.key.value).join() === this.refusedMarks.join();"
+  },
+  {
+    "name": "refusal: kept from the device list",
+    "file": "src/app.js",
+    "from": "if (meaning.kind === 'key_refused' && !job.list) this.markRefused(key);",
+    "to": "if (meaning.kind === 'key_refused') this.markRefused(key);"
+  },
+  {
+    "name": "refusal: not lifted by a success",
+    "file": "src/app.js",
+    "from": "    this.liftRefusal(key);\n",
+    "to": ""
+  },
+  {
+    "name": "refusal: old marks kept for another key",
+    "file": "src/app.js",
+    "from": "        this.refusedMarks = null;\n        this.saveState();\n      }",
+    "to": "      }"
+  },
+  {
+    "name": "send: the pause is not checked before the request",
+    "file": "src/app.js",
+    "from": "      if (this.isPaused(mono)) {\n        const entry = this.queue.shift();",
+    "to": "      if (false) {\n        const entry = this.queue.shift();"
+  },
+  {
+    "name": "send: the queue is not bounded",
+    "file": "src/app.js",
+    "from": "if (this.queue.length >= QUEUE_MAX) return",
+    "to": "if (false) return"
+  },
+  {
+    "name": "send: no gap between two requests",
+    "file": "src/app.js",
+    "from": "const wait = this.lastStart === undefined ? 0 : this.lastStart + SEND_GAP - mono;",
+    "to": "const wait = 0;"
+  },
+  {
+    "name": "send: a push past its deadline stays queued",
+    "file": "src/app.js",
+    "from": "this.queue.splice(index, 1);\n        reject(notSent('deadline'));",
+    "to": "reject(notSent('deadline'));"
+  },
+  {
+    "name": "send: built once, at enqueue",
+    "file": "src/app.js",
+    "from": "    if (refused) throw refused;\n    const path = job.build(config);",
+    "to": "    if (refused) throw refused;\n    const path = job.build(this.firstConfig ?? (this.firstConfig = config));"
+  },
+  {
+    "name": "pause: a pause in /data further than 6 h is believed",
+    "file": "src/app.js",
+    "from": "pauseUntil > wall && pauseUntil - wall <= RETRY_AFTER_MAX",
+    "to": "pauseUntil > wall"
+  },
+  {
+    "name": "pause: a timer armed after stop()",
+    "file": "src/app.js",
+    "from": "  armPauseTimer(ms) {\n    if (this.closed) return;",
+    "to": "  armPauseTimer(ms) {"
+  },
+  {
+    "name": "store: /data unreadable is overwritten",
+    "file": "src/app.js",
+    "from": "if (!this.storeOk) return false;",
+    "to": ";"
+  },
+  {
+    "name": "stop: the waiting pushes are kept",
+    "file": "src/app.js",
+    "from": "for (const job of this.queue.splice(0)) {",
+    "to": "for (const job of []) {"
+  },
+  {
+    "name": "unconfirmed taken for not sent",
+    "file": "src/app.js",
+    "from": "err instanceof JoinError && err.notSent === false",
+    "to": "false"
+  },
+  {
+    "name": "getConfig not retried",
+    "file": "src/app.js",
+    "from": "        this.onConnected().catch(() => {});",
+    "to": "        ;"
+  }
+]

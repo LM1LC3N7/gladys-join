@@ -1,177 +1,169 @@
 {
   "manifest_version": 1,
-  "type": "device",
-  "name": "Demo Devices Template",
+  "type": "provider",
+  "name": "Join (unofficial)",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Unofficial: Join notifications and Tasker commands to your Android devices from scenes.",
+    "fr": "Non officiel : notifications Join et commandes Tasker vers vos appareils Android depuis les scènes."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-join:0.1.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-join/main/cover.png",
+  "categories": ["notifications"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": { "en": "Join account", "fr": "Compte Join" },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Unofficial connector, not affiliated with joaoapps. Open the Join website, click a device, then \"Join API\" to show your API key and the device ids. Save the key below, then click \"List my Join devices\" to get the ids of your devices. Your scenes then use \"Send a Join notification\" and \"Send a Join Tasker command\".",
+        "fr": "Connecteur non officiel, sans lien avec joaoapps. Ouvrez le site de Join, cliquez sur un appareil, puis sur « Join API » pour afficher votre clé d'API et les identifiants des appareils. Enregistrez la clé ci-dessous, puis cliquez sur « Lister mes appareils Join » pour obtenir les identifiants de vos appareils. Vos scènes utilisent ensuite « Envoyer une notification Join » et « Envoyer une commande Tasker Join »."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://joinjoaomgcd.appspot.com/",
+          "label": { "en": "Join website (API key)", "fr": "Site de Join (clé d'API)" }
+        },
+        {
+          "url": "https://joaoapps.com/join/api/",
+          "label": { "en": "Join API documentation", "fr": "Documentation de l'API Join" }
+        },
+        {
+          "url": "https://github.com/LM1LC3N7/gladys-join/blob/main/docs/en.md",
+          "label": { "en": "Guide (English)", "fr": "Guide (anglais)" }
+        },
+        {
+          "url": "https://github.com/LM1LC3N7/gladys-join/blob/main/docs/fr.md",
+          "label": { "en": "Guide (French)", "fr": "Guide (français)" }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
+      "key": "api_key",
+      "type": "secret",
+      "label": { "en": "Join API key", "fr": "Clé d'API Join" },
       "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+        "en": "Shown by the Join website under \"Join API\". It lets anyone push to your devices: kept by Gladys in its database, never shown again, sent only to the Join API.",
+        "fr": "Affichée par le site de Join sous « Join API ». Elle permet à quiconque d'envoyer vers vos appareils : gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à l'API Join."
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
+      "key": "devices",
+      "type": "string",
+      "label": { "en": "Recipients", "fr": "Destinataires" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Up to 10 device ids separated by commas (button \"List my Join devices\"), or one group alone: group.all, group.android, group.phone, group.tablet, group.pc, group.windows10. A scene sends to all of them, or to one of them only.",
+        "fr": "Jusqu'à 10 identifiants d'appareils séparés par des virgules (bouton « Lister mes appareils Join »), ou un seul groupe : group.all, group.android, group.phone, group.tablet, group.pc, group.windows10. Une scène envoie à tous, ou à l'un d'eux seulement."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "placeholder": { "en": "group.android", "fr": "group.android" },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "allowed_commands",
+      "type": "string",
+      "label": { "en": "Allowed Tasker commands", "fr": "Commandes Tasker autorisées" },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "The command names a scene may send, separated by commas (the part before =:=, case included). Empty: no command can be sent.",
+        "fr": "Les noms de commandes qu'une scène peut envoyer, séparés par des virgules (la partie avant =:=, casse comprise). Vide : aucune commande ne peut partir."
       },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "placeholder": { "en": "garage, alarm", "fr": "garage, alarme" },
+      "required": false
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
-    }
-  ],
-  "scene_triggers": [
-    {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "test_notification",
+      "timeout_seconds": 30,
+      "label": { "en": "Send a test notification", "fr": "Envoyer une notification de test" },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "Sends a notification to the recipients (or to one of them), and tries a key Join refused again.",
+        "fr": "Envoie une notification aux destinataires (ou à l'un d'eux), et réessaie une clé refusée par Join."
       },
       "fields": [
         {
           "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
-      "variables": [
-        {
-          "key": "target",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "One recipient only (optional)",
+            "fr": "Un seul destinataire (facultatif)"
+          },
+          "required": false
         }
       ]
+    },
+    {
+      "key": "list_devices",
+      "timeout_seconds": 30,
+      "label": { "en": "List my Join devices", "fr": "Lister mes appareils Join" },
+      "description": {
+        "en": "Shows the names and ids of the devices of your Join account (at most 20), to copy in \"Recipients\". Needs the API key only.",
+        "fr": "Affiche les noms et identifiants des appareils de votre compte Join (20 au plus), à copier dans « Destinataires ». Demande seulement la clé d'API."
+      }
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "send_notification",
+      "label": { "en": "Send a Join notification", "fr": "Envoyer une notification Join" },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Shows a notification on the recipients of the configuration (text cut at 1000 characters, one request a second). Scene variables ({{...}}) are resolved first.",
+        "fr": "Affiche une notification sur les destinataires de la configuration (texte coupé à 1000 caractères, une requête par seconde). Les variables de scène ({{...}}) sont résolues d'abord."
       },
-      "timeout_seconds": 15,
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
+          "key": "title",
+          "type": "string",
+          "required": false,
+          "label": { "en": "Title (empty: Gladys)", "fr": "Titre (vide : Gladys)" }
+        },
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "text",
+          "type": "string",
+          "required": true,
+          "label": { "en": "Text", "fr": "Texte" },
+          "placeholder": { "en": "Front door opened", "fr": "Porte d'entrée ouverte" }
+        },
+        {
+          "key": "device",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "One recipient only (empty: all)",
+            "fr": "Un seul destinataire (vide : tous)"
+          }
         }
       ]
-    }
-  ],
-  "widgets": [
+    },
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "send_command",
+      "label": { "en": "Send a Join Tasker command", "fr": "Envoyer une commande Tasker Join" },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Sends a command to Tasker on the recipients (name=:=parameters, at most 500 characters). Only a command whose name is in \"Allowed Tasker commands\" leaves.",
+        "fr": "Envoie une commande à Tasker sur les destinataires (nom=:=paramètres, 500 caractères au plus). Seule une commande dont le nom figure dans « Commandes Tasker autorisées » part."
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "command",
+          "type": "string",
+          "required": true,
+          "label": { "en": "Command", "fr": "Commande" },
+          "placeholder": { "en": "garage=:=close", "fr": "garage=:=fermer" }
+        },
+        {
+          "key": "device",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "One recipient only (empty: all)",
+            "fr": "Un seul destinataire (vide : tous)"
+          }
+        }
+      ]
     }
   ]
 }
