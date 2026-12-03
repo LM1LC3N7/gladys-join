@@ -67,3 +67,7 @@ to date at the end of every milestone.
 ## Next patch
 
 - Nothing open.
+
+## Next patch
+
+- Review r2 remark (`_lots/lot26/reviews/join-r2.md`): a partial quote of the key by Join (a substring) is not masked; mask any run of 8+ key characters.
