@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Added
 
 - Scene action "Send a Join notification": title and text to the recipients of
@@ -20,3 +22,6 @@ the notes of the version's GitHub Release.
 - "Send a test notification" and "List my Join devices" buttons.
 - The API key never logged nor shown; a key refused by Join stops the scenes
   until a new key or a successful click. Documentation in English and French.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-join/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-join/releases/tag/v0.1.1
