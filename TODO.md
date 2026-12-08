@@ -71,3 +71,4 @@ to date at the end of every milestone.
 ## Next patch
 
 - Review r2 remark (`_lots/lot26/reviews/join-r2.md`): a partial quote of the key by Join (a substring) is not masked; mask any run of 8+ key characters.
+- 2026-12-08 — Logo: not found; https://joaoapps.com/join/ shows only the site-wide Tasker logo in its header (cropped-taskernew-2.png, not a Join logo), https://joinjoaomgcd.appspot.com/ has only an app icon file; no brand or press page, no terms page; holder NOT readable (the footer says only © Kitxoo, with no trademark statement), so the notice says "their respective owner"; to confirm.

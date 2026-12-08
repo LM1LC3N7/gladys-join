@@ -59,3 +59,5 @@ Join only says it accepted the push: the API does not confirm the display on the
 
 Clipboard, SMS, calls, files, URLs to open, wallpapers, "find my device", volumes and media keys of the Join
 API: left out on purpose (several act on the phone or cost money). Ask on the forum if you need one.
+
+Join and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by Join or joaoapps.

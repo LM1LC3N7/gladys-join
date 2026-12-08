@@ -63,3 +63,5 @@ Join indique seulement qu'il a accepté l'envoi : l'API ne confirme pas l'affich
 Presse-papiers, SMS, appels, fichiers, URL à ouvrir, fonds d'écran, « trouver mon appareil », volumes et
 touches multimédia de l'API Join : laissés de côté exprès (plusieurs agissent sur le téléphone ou coûtent de
 l'argent). Demandez sur le forum si l'un d'eux vous manque.
+
+Join et son logo sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec Join ou joaoapps ni approuvée par eux.

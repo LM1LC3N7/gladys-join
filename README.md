@@ -36,3 +36,5 @@ npm run cover     # regenerates cover.png
 ```
 
 Apache-2.0, see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Join and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by Join or joaoapps.

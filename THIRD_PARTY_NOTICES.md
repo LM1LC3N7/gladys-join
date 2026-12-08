@@ -9,3 +9,5 @@ The `/data` store (`src/store.js`) and the send queue come from gladys-synology-
 author). The test servers and clocks in `test/kit/` come from gladys-testkit (Apache-2.0, same author).
 
 Runtime dependency: `@gladysassistant/integration-sdk` (Apache-2.0), installed from npm.
+
+Join and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by Join or joaoapps.

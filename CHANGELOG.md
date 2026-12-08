@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Trademark notice for Join (no logo: the official site shows none)
+
 ## [0.1.1] - 2026-12-03
 
 ### Added
