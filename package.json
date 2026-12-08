@@ -1,6 +1,6 @@
 {
   "name": "gladys-join",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Gladys Assistant external integration for Join (joaoapps): notifications and Tasker commands sent to your Android devices from scenes, through the official Join API. Unofficial, not affiliated with joaoapps.",
   "type": "module",

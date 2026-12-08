@@ -6,8 +6,8 @@
     "en": "Unofficial: Join notifications and Tasker commands to your Android devices from scenes.",
     "fr": "Non officiel : notifications Join et commandes Tasker vers vos appareils Android depuis les scènes."
   },
-  "version": "0.1.1",
-  "docker_image": "ghcr.io/lm1lc3n7/gladys-join:0.1.1",
+  "version": "0.1.2",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-join:0.1.2",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-join/main/cover.png",
   "categories": ["notifications"],
